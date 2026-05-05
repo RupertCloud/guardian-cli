@@ -34,11 +34,13 @@ class WorkflowEngine:
         from core.tool_agent import ToolAgent
         from core.analyst_agent import AnalystAgent
         from core.reporter_agent import ReporterAgent
-        
+        from core.rupert_agent import RupertAgent
+
         self.planner = PlannerAgent(config, self.gemini_client, self.memory)
         self.tool_agent = ToolAgent(config, self.gemini_client, self.memory)
         self.analyst = AnalystAgent(config, self.gemini_client, self.memory)
         self.reporter = ReporterAgent(config, self.gemini_client, self.memory)
+        self.rupert = RupertAgent(config, self.gemini_client, self.memory)
         
         # Workflow state
         self.is_running = False
@@ -99,6 +101,82 @@ class WorkflowEngine:
         finally:
             self.is_running = False
     
+    async def run_rupert_security(
+        self,
+        depth: str = "standard",
+        target_type: str = "unknown",
+    ) -> Dict[str, Any]:
+        """
+        Run Rupert Security - Guardian's flagship comprehensive assessment.
+
+        Orchestrates the full agent stack:
+        1. Rupert plans phases for the target/depth
+        2. The rupert_security workflow YAML executes phase-by-phase
+        3. Rupert synthesises an executive-grade final verdict
+
+        Args:
+            depth: Assessment depth (quick, standard, deep)
+            target_type: Hint about the target (web, network, domain, etc.)
+
+        Returns:
+            Workflow results with Rupert's verdict attached
+        """
+        self.logger.info(
+            f"Starting Rupert Security assessment "
+            f"(depth={depth}, target={self.target})"
+        )
+
+        is_valid, reason = self.scope_validator.validate_target(self.target)
+        if not is_valid:
+            self.logger.error(f"Target validation failed: {reason}")
+            raise ValueError(f"Invalid target: {reason}")
+
+        self.is_running = True
+        self.memory.update_phase("rupert_planning")
+
+        try:
+            # Phase 0: Rupert plans the assessment
+            plan = await self.rupert.plan_phases(
+                depth=depth, target_type=target_type
+            )
+            self.logger.info(f"Rupert plan: {plan['preset_description']}")
+
+            # Phases 1-5: Execute the rupert_security workflow YAML
+            self.memory.update_phase("rupert_security")
+            steps = self._load_workflow("rupert_security")
+
+            for step in steps:
+                if not self.is_running:
+                    break
+                self.logger.info(f"Executing step: {step['name']}")
+                await self._execute_step(step)
+                self.current_step += 1
+
+            # Final phase: Rupert's verdict
+            self.memory.update_phase("rupert_verdict")
+            verdict = await self.rupert.final_verdict(
+                phases_completed=plan["phases"],
+            )
+
+            self._save_session()
+
+            return {
+                "status": "completed",
+                "mode": "rupert_security",
+                "depth": depth,
+                "plan": plan,
+                "verdict": verdict,
+                "findings": len(self.memory.findings),
+                "session_id": self.memory.session_id,
+            }
+
+        except Exception as e:
+            self.logger.error(f"Rupert Security assessment failed: {e}")
+            self._save_session()
+            raise
+        finally:
+            self.is_running = False
+
     async def run_autonomous(self) -> Dict[str, Any]:
         """
         Run autonomous pentest where AI decides each step
