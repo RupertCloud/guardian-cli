@@ -232,6 +232,16 @@ python -m cli.main workflow run --name web_pentest --target example.com --provid
 
 ### Example Usage Scenarios
 
+#### 0. Rupert Security - Flagship End-to-End Assessment
+```bash
+# AI-orchestrated comprehensive audit (recon -> discovery -> scanning -> analysis -> verdict)
+python -m cli.main rupert --target example.com --depth standard
+```
+
+Rupert is Guardian's flagship mode - it orchestrates the full agent stack
+and produces an executive-grade verdict with risk rating, top issues, and
+recommended next steps. See [docs/RUPERT_SECURITY.md](docs/RUPERT_SECURITY.md).
+
 #### 1. Quick Web Application Pen Test
 ```bash
 # Fast security check with evidence capture

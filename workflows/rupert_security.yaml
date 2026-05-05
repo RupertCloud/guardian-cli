@@ -1,0 +1,117 @@
+# Rupert Security - Comprehensive Flagship Security Assessment
+# An end-to-end security audit that orchestrates reconnaissance, web testing,
+# network testing, vulnerability scanning, and AI-driven correlation.
+#
+# Designed for "I want a complete security picture of this target" use cases.
+# Combines passive recon -> active discovery -> targeted scanning -> AI analysis.
+
+name: rupert_security
+description: Rupert Security - flagship comprehensive security assessment combining recon, web, network, and vulnerability scanning with AI orchestration
+version: 1.0.0
+author: Guardian AI
+
+# Optional banner shown by the rupert CLI command
+banner: "Rupert Security - end-to-end AI-orchestrated assessment"
+
+steps:
+  # ============================================================
+  # PHASE 1: Passive Reconnaissance
+  # ============================================================
+  - name: subdomain_enumeration
+    type: tool
+    tool: subfinder
+    objective: "Enumerate all subdomains via passive sources"
+    parameters:
+      all_sources: true
+
+  - name: dns_enumeration
+    type: tool
+    tool: dnsrecon
+    objective: "Gather DNS records to map the target's infrastructure"
+
+  # ============================================================
+  # PHASE 2: Active Discovery
+  # ============================================================
+  - name: port_scanning
+    type: tool
+    tool: nmap
+    objective: "Identify open ports and running services"
+    parameters:
+      ports: "top-1000"
+      scan_type: "-sV -sC"
+
+  - name: http_probing
+    type: tool
+    tool: httpx
+    objective: "Probe live web services and fingerprint technologies"
+    parameters:
+      tech_detect: true
+      status_code: true
+      title: true
+      threads: 50
+      timeout: 10
+
+  - name: tech_fingerprint
+    type: tool
+    tool: whatweb
+    objective: "Deep technology fingerprinting"
+
+  - name: waf_detection
+    type: tool
+    tool: wafw00f
+    objective: "Detect web application firewalls"
+
+  # ============================================================
+  # PHASE 3: Targeted Scanning
+  # ============================================================
+  - name: ssl_analysis
+    type: tool
+    tool: sslyze
+    objective: "Analyze SSL/TLS configuration for weaknesses"
+
+  - name: content_discovery
+    type: tool
+    tool: ffuf
+    objective: "Discover hidden directories, files, and endpoints"
+    parameters:
+      extensions: ".php,.html,.txt,.json,.bak"
+
+  - name: vulnerability_scan
+    type: tool
+    tool: nuclei
+    objective: "Template-based scanning for known vulnerabilities"
+    parameters:
+      severity: ["critical", "high", "medium"]
+      templates_path: ".shared/nuclei/templates/"
+
+  - name: web_vuln_scan
+    type: tool
+    tool: nikto
+    objective: "Web server misconfiguration and vulnerability scan"
+
+  # ============================================================
+  # PHASE 4: AI Analysis & Correlation
+  # ============================================================
+  - name: correlate_findings
+    type: analysis
+    agent: analyst
+    objective: "Correlate findings across all tools to surface attack chains"
+
+  - name: false_positive_filter
+    type: analysis
+    agent: analyst
+    objective: "Filter out false positives and prioritize real issues"
+
+  # ============================================================
+  # PHASE 5: Reporting
+  # ============================================================
+  - name: generate_rupert_report
+    type: report
+    agent: reporter
+    # format defaults to config/guardian.yaml output.format
+
+settings:
+  max_parallel_tools: 3
+  require_confirmation: true
+  save_intermediate: true
+  safe_mode: true
