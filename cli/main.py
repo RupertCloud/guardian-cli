@@ -3,15 +3,24 @@ Guardian CLI - Main entry point
 AI-Powered Penetration Testing Automation Tool
 """
 
+import os
+import sys
+from pathlib import Path
+from typing import Optional
+
 import typer
 from rich.console import Console
 from rich.panel import Panel
-from typing import Optional
-from pathlib import Path
-import sys
+
+# Auto-load .env from CWD or parents so users can drop API keys there
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # Import command groups
-from cli.commands import init, scan, recon, analyze, report, workflow, ai_explain, models, rupert
+from cli.commands import init, scan, recon, analyze, report, workflow, ai_explain, models, rupert, config
 
 banner = r"""
 [bold red]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣀⣠⣤⣤⣤⣤⣤⣤⠀⠀⠀[/bold red]
@@ -58,6 +67,7 @@ app.command(name="workflow")(workflow.workflow_command)
 app.command(name="ai")(ai_explain.explain_command)
 app.command(name="models")(models.list_models_command)
 app.command(name="rupert")(rupert.rupert_command)
+app.add_typer(config.config_app, name="config")
 
 @app.callback()
 def callback():
