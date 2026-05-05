@@ -189,10 +189,24 @@ ai:
     api_key: null  # Or set OPENROUTER_API_KEY env var
 ```
 
+**Or use the `guardian config` command (recommended):**
+
+```bash
+# Set API key for a provider (prompts securely if --key omitted)
+python -m cli.main config set-key openai
+python -m cli.main config set-key claude --key sk-ant-your-key-here
+
+# Switch active provider
+python -m cli.main config set-provider claude
+
+# Inspect current config (keys masked)
+python -m cli.main config show
+```
+
 **Or use environment variables:**
 
 ```bash
-# Linux/macOS
+# Linux/macOS - exported, or dropped into a .env file in CWD
 export OPENAI_API_KEY="sk-your-key-here"
 export ANTHROPIC_API_KEY="sk-ant-your-key-here"
 export GOOGLE_API_KEY="your-gemini-key"
@@ -202,6 +216,9 @@ export OPENROUTER_API_KEY="your-router-key"
 $env:OPENAI_API_KEY="sk-your-key-here"
 $env:ANTHROPIC_API_KEY="sk-ant-your-key-here"
 ```
+
+> Guardian auto-loads `.env` files from the current directory at startup.
+> Config-file keys take precedence over environment variables.
 
 ### Step 4: Initialize Configuration
 
